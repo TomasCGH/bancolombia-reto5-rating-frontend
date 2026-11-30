@@ -1,0 +1,167 @@
+<section class="container pagina">
+  <header class="pagina__cabecera">
+    <p class="eyebrow">Portafolio</p>
+    <h1>Empresas</h1>
+    <p class="lead">
+      Busca por nombre o NIT, o filtra por sector y rating. Cada fila lleva a la explicación
+      completa del resultado.
+    </p>
+  </header>
+
+  <form
+    class="filtros card card--flat"
+    (submit)="$event.preventDefault()"
+    role="search"
+    aria-label="Filtros de empresas"
+  >
+    <div class="filtros__campo filtros__campo--ancho">
+      <label for="q">Nombre o NIT</label>
+      <input
+        id="q"
+        class="campo"
+        type="search"
+        autocomplete="off"
+        placeholder="Ej. Andina, 900000010…"
+        [value]="q() ?? ''"
+        (input)="escribir($any($event.target).value)"
+      />
+    </div>
+    <div class="filtros__campo">
+      <label for="sector">Sector</label>
+      <select
+        id="sector"
+        class="campo"
+        [value]="parametros().sector"
+        (change)="cambiar('sector', $any($event.target).value)"
+      >
+        <option value="">Todos</option>
+        @for (s of sectores(); track s) {
+          <option [value]="s" [selected]="s === parametros().sector">{{ s }}</option>
+        }
+      </select>
+    </div>
+    <div class="filtros__campo">
+      <label for="rating">Rating</label>
+      <select id="rating" class="campo" (change)="cambiar('rating', $any($event.target).value)">
+        <option value="">Todos</option>
+        @for (r of ratings; track r) {
+          <option [value]="r" [selected]="r === parametros().rating">{{ r }}</option>
+        }
+      </select>
+    </div>
+    <div class="filtros__campo">
+      <label for="orden">Ordenar por</label>
+      <select id="orden" class="campo" (change)="cambiar('orden', $any($event.target).value)">
+        <option value="" [selected]="parametros().orden === 'mejor'">Mejor score primero</option>
+        <option value="peor" [selected]="parametros().orden === 'peor'">Menor score primero</option>
+      </select>
+    </div>
+    @if (hayFiltros()) {
+      <button type="button" class="btn btn--ghost btn--sm filtros__limpiar" (click)="limpiar()">
+        Limpiar filtros
+      </button>
+    }
+  </form>
+
+  <div aria-live="polite" class="resultado">
+    @switch (vista().estado) {
+      @case ('cargando') {
+        <div class="skeleton-lista" aria-busy="true" aria-label="Cargando empresas">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="skeleton" style="height: 3.4rem"></div>
+          }
+        </div>
+      }
+      @case ('error') {
+        <app-estado-error (reintentar)="reintentar()" />
+      }
+      @case ('ok') {
+        @if (vista().filas.length === 0) {
+          <div class="vacio card">
+            <h2>No encontramos empresas con esos criterios</h2>
+            <p class="muted">Prueba con otro nombre, o quita algún filtro.</p>
+            <button type="button" class="btn btn--primary" (click)="limpiar()">
+              Ver todas las empresas
+            </button>
+          </div>
+        } @else {
+          <p class="conteo muted">
+            @if (vista().modo === 'lista') {
+              Mostrando {{ desde() }}–{{ hasta() }} de {{ entero(vista().total) }} empresas
+            } @else {
+              {{ vista().total }} resultado{{ vista().total === 1 ? '' : 's' }} para «{{
+                parametros().q
+              }}»
+            }
+          </p>
+          <div class="tabla-wrap card">
+            <table>
+              <caption class="sr-only">
+                Empresas con su rating vigente
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Empresa</th>
+                  <th scope="col">Sector</th>
+                  <th scope="col">Tamaño</th>
+                  <th scope="col">Rating</th>
+                  <th scope="col">Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of vista().filas; track f.nit) {
+                  <tr>
+                    <td>
+                      <a class="enlace-fila" [routerLink]="['/empresas', f.nit]">{{
+                        f.razon_social
+                      }}</a>
+                      <span class="nit">{{ f.nit }}</span>
+                    </td>
+                    <td>{{ f.sector }}</td>
+                    <td>{{ f.tamano }}</td>
+                    <td><app-rating-badge [rating]="f.rating" /></td>
+                    <td class="score">
+                      @if (f.score !== null && f.rating) {
+                        <span class="score__numero">{{ puntaje(f.score) }}</span>
+                        <span class="score__barra" aria-hidden="true">
+                          <span
+                            [style.width.%]="f.score"
+                            [style.background]="colorRating(f.rating)"
+                          ></span>
+                        </span>
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (vista().modo === 'lista' && (parametros().pagina > 1 || hayMas())) {
+            <nav class="paginacion" aria-label="Paginación">
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                [disabled]="parametros().pagina <= 1"
+                (click)="irA(parametros().pagina - 1)"
+              >
+                ← Anterior
+              </button>
+              <span class="muted">Página {{ parametros().pagina }}</span>
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                [disabled]="!hayMas()"
+                (click)="irA(parametros().pagina + 1)"
+              >
+                Siguiente →
+              </button>
+            </nav>
+          }
+        }
+      }
+    }
+  </div>
+</section>

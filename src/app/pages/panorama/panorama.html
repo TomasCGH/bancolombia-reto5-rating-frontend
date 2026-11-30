@@ -1,0 +1,197 @@
+<section class="heroe">
+  <div class="container heroe__rejilla">
+    <div class="heroe__texto">
+      <p class="eyebrow">Calificación de riesgo empresarial</p>
+      <h1>Un solo motor para todas las metodologías de rating</h1>
+      <p class="lead">
+        Cada empresa se califica con la metodología que le corresponde, y cada resultado queda
+        registrado: qué versión se usó, quién lo ejecutó, cuándo y con qué datos.
+      </p>
+
+      <form class="buscador" (submit)="buscar($event)" role="search">
+        <label for="q-panorama" class="sr-only">Buscar empresa por nombre o NIT</label>
+        <input
+          id="q-panorama"
+          class="campo"
+          type="search"
+          autocomplete="off"
+          placeholder="Busca una empresa por nombre o NIT"
+          [value]="texto()"
+          (input)="texto.set($any($event.target).value)"
+        />
+        <button type="submit" class="btn btn--primary">Buscar</button>
+      </form>
+    </div>
+
+    <div class="heroe__tarjeta card" aria-live="polite">
+      @if (resumen(); as r) {
+        <p class="eyebrow">Score promedio del portafolio</p>
+        <app-gauge [score]="r.score_promedio ?? 0" [rating]="ratingPromedio()" />
+        <p class="heroe__nota">{{ kpis()[0].valor }} empresas calificadas</p>
+      } @else {
+        <div class="skeleton" style="height: 12rem"></div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="container acciones" aria-label="Accesos rápidos">
+  <a class="accion" routerLink="/empresas">
+    <span class="accion__titulo">Buscar una empresa</span>
+    <span class="accion__texto">Por nombre o NIT, con su rating vigente.</span>
+  </a>
+  <a class="accion" routerLink="/empresas" [queryParams]="{ orden: 'mejor' }">
+    <span class="accion__titulo">Mejor calificadas</span>
+    <span class="accion__texto">Las empresas con el score más alto.</span>
+  </a>
+  <a class="accion" routerLink="/empresas" [queryParams]="{ orden: 'peor' }">
+    <span class="accion__titulo">Mayor atención</span>
+    <span class="accion__texto">Las de score más bajo, para revisar primero.</span>
+  </a>
+</section>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <div class="container rejilla-kpi" aria-busy="true" aria-label="Cargando indicadores">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton" style="height: 7rem"></div>
+      }
+    </div>
+    <div class="container rejilla-graficos" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton" style="height: 22rem"></div>
+      }
+    </div>
+  }
+
+  @case ('error') {
+    <div class="container"><app-estado-error (reintentar)="cargar()" /></div>
+  }
+
+  @case ('ok') {
+    @if (resumen(); as r) {
+      <section class="container rejilla-kpi" aria-label="Indicadores principales">
+        @for (k of kpis(); track k.etiqueta) {
+          <article class="kpi card">
+            <p class="eyebrow">{{ k.etiqueta }}</p>
+            <p class="kpi__valor">{{ k.valor }}</p>
+            <p class="kpi__nota">{{ k.nota }}</p>
+          </article>
+        }
+      </section>
+
+      <section class="container rejilla-graficos" aria-label="Gráficos">
+        <article class="card">
+          <div class="card__titulo">
+            <h2>Distribución por rating</h2>
+            <p>Empresas en cada categoría</p>
+          </div>
+          <app-chart [config]="distribucion()" [altura]="300" [descripcion]="descripcion()" />
+        </article>
+
+        <article class="card">
+          <div class="card__titulo">
+            <h2>Perfil de riesgo</h2>
+            <p>Agrupado por nivel</p>
+          </div>
+          <app-chart
+            [config]="grupos()"
+            [altura]="300"
+            descripcion="Empresas agrupadas por nivel de riesgo"
+          />
+        </article>
+
+        <article class="card">
+          <div class="card__titulo">
+            <h2>Score promedio por sector</h2>
+            <p>De 0 a 100</p>
+          </div>
+          <app-chart
+            [config]="sectores()"
+            [altura]="300"
+            descripcion="Score promedio de cada sector"
+          />
+        </article>
+
+        <article class="card">
+          <div class="card__titulo">
+            <h2>Metodologías en uso</h2>
+            <p>Empresas por metodología y versión</p>
+          </div>
+          <ul class="metodologias">
+            @for (m of r.por_metodologia; track m.metodologia + m.version) {
+              <li>
+                <div class="metodologias__fila">
+                  <span class="metodologias__nombre"
+                    >{{ m.metodologia }} <small>v{{ m.version }}</small></span
+                  >
+                  <span>{{ m.empresas }} empresas</span>
+                </div>
+                <div class="barra" role="presentation">
+                  <div
+                    class="barra__relleno"
+                    [style.width.%]="(m.empresas / maxMetodologia()) * 100"
+                  ></div>
+                </div>
+              </li>
+            }
+          </ul>
+          <p class="muted nota">
+            Un selector decide la metodología de cada empresa según su sector y tamaño; no hay que
+            elegirla a mano.
+          </p>
+        </article>
+      </section>
+
+      <section class="container rejilla-listas" aria-label="Empresas destacadas">
+        <article class="card">
+          <div class="card__titulo">
+            <h2>Mejor calificadas</h2>
+            <a
+              class="btn btn--ghost btn--sm"
+              routerLink="/empresas"
+              [queryParams]="{ orden: 'mejor' }"
+              >Ver todas</a
+            >
+          </div>
+          <ol class="lista">
+            @for (e of mejores(); track e.nit) {
+              <li>
+                <a [routerLink]="['/empresas', e.nit]">
+                  <span class="lista__nombre"
+                    >{{ e.razon_social }}<small>{{ e.sector }}</small></span
+                  >
+                  <span class="lista__rating"><app-rating-badge [rating]="e.rating" /></span>
+                </a>
+              </li>
+            }
+          </ol>
+        </article>
+
+        <article class="card">
+          <div class="card__titulo">
+            <h2>Mayor atención</h2>
+            <a
+              class="btn btn--ghost btn--sm"
+              routerLink="/empresas"
+              [queryParams]="{ orden: 'peor' }"
+              >Ver todas</a
+            >
+          </div>
+          <ol class="lista">
+            @for (e of atencion(); track e.nit) {
+              <li>
+                <a [routerLink]="['/empresas', e.nit]">
+                  <span class="lista__nombre"
+                    >{{ e.razon_social }}<small>{{ e.sector }}</small></span
+                  >
+                  <span class="lista__rating"><app-rating-badge [rating]="e.rating" /></span>
+                </a>
+              </li>
+            }
+          </ol>
+        </article>
+      </section>
+    }
+  }
+}

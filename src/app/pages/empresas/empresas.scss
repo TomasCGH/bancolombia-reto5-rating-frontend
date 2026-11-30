@@ -1,0 +1,123 @@
+.pagina {
+  padding-block: clamp(1.75rem, 4vw, 3rem) 0;
+  display: grid;
+  gap: 1.5rem;
+}
+.pagina__cabecera {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.2fr auto;
+  gap: 1rem;
+  align-items: end;
+  &__campo {
+    display: grid;
+    gap: 0.35rem;
+    label {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+  }
+  &__limpiar {
+    align-self: end;
+  }
+  .campo {
+    padding-block: 0.7rem;
+  }
+}
+
+.conteo {
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+.tabla-wrap {
+  padding: 0.5rem;
+}
+.enlace-fila {
+  font-weight: 700;
+  text-decoration: none;
+  display: block;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  // toda la fila es clicable, sin perder el enlace real para teclado y lectores de pantalla
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+tbody tr {
+  position: relative;
+}
+.nit {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.score {
+  min-width: 9rem;
+  &__numero {
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+    width: 3rem;
+  }
+}
+.score__barra {
+  display: inline-block;
+  width: 4.5rem;
+  height: 0.5rem;
+  background: var(--paper-3);
+  border-radius: 999px;
+  vertical-align: middle;
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+  }
+}
+
+.paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  .btn[disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+.skeleton-lista {
+  display: grid;
+  gap: 0.6rem;
+}
+.vacio {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+@media (max-width: 960px) {
+  .filtros {
+    grid-template-columns: 1fr 1fr;
+    &__campo--ancho {
+      grid-column: 1 / -1;
+    }
+  }
+}
+@media (max-width: 520px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+}
