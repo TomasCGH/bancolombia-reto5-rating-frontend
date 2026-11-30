@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   GRUPOS,
   INFO_RATING,
+  LIMITES_RATING,
   ORDEN_RATING,
   etiquetaGrupo,
+  formatearRazon,
   infoRegla,
   scoreARating,
 } from './rating';
@@ -62,5 +64,20 @@ describe('infoRegla', () => {
       descripcion: '',
       formato: 'veces',
     });
+  });
+});
+
+describe('escala y formato de razones', () => {
+  it('LIMITES_RATING va de mayor a menor y cubre los 8 ratings', () => {
+    expect(LIMITES_RATING.map(([, r]) => r)).toEqual(ORDEN_RATING);
+    const minimos = LIMITES_RATING.map(([m]) => m);
+    expect(minimos).toEqual([...minimos].sort((a, b) => b - a));
+  });
+
+  it('formatearRazon usa «veces» o porcentaje según la razón, y avisa si no hay dato', () => {
+    expect(formatearRazon('liquidez', 1.9)).toBe('1,90×');
+    expect(formatearRazon('endeudamiento', 0.365)).toMatch(/^36,5\s?%$/);
+    expect(formatearRazon('cobertura_intereses', 99)).toBe('99×+');
+    expect(formatearRazon('roa', null)).toBe('Sin dato');
   });
 });

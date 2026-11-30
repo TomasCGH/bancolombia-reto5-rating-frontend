@@ -1,23 +1,8 @@
 .detalle {
-  padding-block: 1.5rem 0;
+  padding-block: 1.25rem 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-}
-.volver {
-  text-decoration: none;
-  font-weight: 650;
-  width: fit-content;
-  color: var(--muted);
-  &:hover {
-    color: var(--ink);
-  }
-}
-.detalle__rejilla {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-  gap: 1rem;
-  align-items: start;
+  gap: 1.25rem;
 }
 .centrado {
   text-align: center;
@@ -28,9 +13,16 @@
 }
 
 .encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-top: 0.5rem;
+}
+.encabezado > div {
   display: grid;
-  gap: 0.75rem;
-  padding-block: 0.75rem 0.5rem;
+  gap: 0.7rem;
 }
 .chips {
   list-style: none;
@@ -48,26 +40,72 @@
   }
 }
 
-.resultado {
+.resumen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+.resumen__rating {
   text-align: center;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.4rem;
   justify-items: center;
-  &__rating {
-    margin-block: 0.25rem;
-  }
-  &__grupo {
-    font-weight: 700;
-    margin-top: -0.25rem;
-  }
-  &__origen {
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin-top: 0.5rem;
-    strong {
-      color: var(--ink);
-    }
-  }
+  box-shadow: var(--shadow);
+  border: 0;
+}
+.resumen__badge {
+  margin-block: 0.2rem;
+}
+.resumen__grupo {
+  font-weight: 700;
+  margin-top: -0.2rem;
+}
+.resumen__datos {
+  position: relative;
+  background: var(--paper-2);
+  border-radius: var(--radius);
+  padding: clamp(1.1rem, 2.2vw, 1.6rem);
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+}
+.resumen__franjas {
+  position: absolute;
+  right: -2rem;
+  bottom: -1rem;
+  /* Un tercio del ancho: los datos (dl) se quedan a la izquierda y nunca se cruzan con los arcos. */
+  width: 32%;
+  opacity: 0.95;
+  pointer-events: none;
+}
+.resumen__datos dl {
+  position: relative;
+  display: grid;
+  /* Columnas del ancho de su contenido: así la fecha cabe en una línea («7:54 p. m.» no se parte). */
+  grid-template-columns: repeat(2, max-content);
+  gap: 1.25rem 2.25rem;
+  margin: 0;
+}
+.resumen__datos dt,
+.traza dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.resumen__datos dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 
 .reglas {
@@ -115,7 +153,6 @@
     }
   }
 }
-
 .razones {
   margin-top: 1.5rem;
   border-top: 1px solid var(--line);
@@ -124,24 +161,16 @@
     cursor: pointer;
     font-weight: 650;
   }
-  table {
+  .tabla-wrap {
     margin-top: 0.75rem;
   }
 }
 
 .traza dl {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem;
   margin: 0;
-  dt {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    font-weight: 700;
-    margin-bottom: 0.25rem;
-  }
   dd {
     margin: 0;
     font-weight: 650;
@@ -168,24 +197,34 @@ code {
 
 .vigente {
   margin-left: 0.4rem;
-  background: var(--ink);
-  color: #fff;
+  background: var(--amarillo);
+  color: var(--ink);
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 800;
   padding: 0.12rem 0.5rem;
   border-radius: 999px;
 }
 
 @media (max-width: 960px) {
-  .detalle__rejilla {
+  .resumen {
     grid-template-columns: minmax(0, 1fr);
   }
   .traza dl {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Apilado: los arcos pasan a ir debajo de los datos, sin tapar el texto. */
+  .resumen__franjas {
+    position: relative;
+    right: -1.6rem;
+    bottom: -1.6rem;
+    width: 60%;
+    margin: 1rem 0 0 auto;
+    order: 2; /* en el HTML van antes que los datos; apilado deben quedar debajo */
   }
 }
 @media (max-width: 520px) {
-  .traza dl {
-    grid-template-columns: 1fr;
+  .traza dl,
+  .resumen__datos dl {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

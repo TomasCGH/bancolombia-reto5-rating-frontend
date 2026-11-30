@@ -19,6 +19,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/detalle/detalle').then((m) => m.Detalle),
   },
   {
+    path: 'metodologias',
+    title: `Metodologías · ${TITULO}`,
+    loadComponent: () => import('./pages/metodologias/metodologias').then((m) => m.Metodologias),
+  },
+  {
+    path: 'comparar',
+    title: `Comparar empresas · ${TITULO}`,
+    loadComponent: () => import('./pages/comparar/comparar').then((m) => m.Comparar),
+  },
+  {
     path: '**',
     title: `No encontrado · ${TITULO}`,
     loadComponent: () => import('./pages/no-encontrado/no-encontrado').then((m) => m.NoEncontrado),

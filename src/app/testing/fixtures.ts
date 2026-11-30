@@ -1,4 +1,4 @@
-import { Calificacion, HistorialEmpresa, Resumen } from '../core/models';
+import { Calificacion, HistorialEmpresa, MetodologiaInfo, Resumen } from '../core/models';
 
 export const RESUMEN: Resumen = {
   total_empresas: 10,
@@ -75,3 +75,39 @@ export const HISTORIAL: HistorialEmpresa = {
     }),
   ],
 };
+
+export const METODOLOGIAS: MetodologiaInfo[] = [
+  {
+    codigo: 'CORPORATIVA',
+    version: 1,
+    nombre: 'Corporativa (empresas medianas y grandes)',
+    descripcion: 'v1',
+    empresas: 0,
+    reglas: [
+      { nombre: 'liquidez', malo: 0.8, bueno: 1.8, maximo: 20 },
+      { nombre: 'endeudamiento', malo: 0.8, bueno: 0.4, maximo: 80 },
+    ],
+  },
+  {
+    codigo: 'CORPORATIVA',
+    version: 2,
+    nombre: 'Corporativa (empresas medianas y grandes)',
+    descripcion: 'v2',
+    empresas: 6,
+    reglas: [
+      { nombre: 'liquidez', malo: 0.8, bueno: 1.8, maximo: 15 },
+      { nombre: 'endeudamiento', malo: 0.75, bueno: 0.35, maximo: 85 },
+    ],
+  },
+  {
+    codigo: 'PYME',
+    version: 1,
+    nombre: 'Pyme',
+    descripcion: 'Reglas simples',
+    empresas: 4,
+    reglas: [
+      { nombre: 'liquidez', malo: 0.7, bueno: 1.5, maximo: 30 },
+      { nombre: 'endeudamiento', malo: 0.9, bueno: 0.5, maximo: 70 },
+    ],
+  },
+];

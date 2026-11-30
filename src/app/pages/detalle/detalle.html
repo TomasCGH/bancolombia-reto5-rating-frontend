@@ -1,13 +1,10 @@
 <section class="container detalle">
-  <a class="volver" routerLink="/empresas">← Volver a empresas</a>
+  <app-migas [items]="migas()" />
 
   @switch (estado()) {
     @case ('cargando') {
       <div class="skeleton" style="height: 7rem" aria-busy="true"></div>
-      <div class="detalle__rejilla">
-        <div class="skeleton" style="height: 20rem"></div>
-        <div class="skeleton" style="height: 20rem"></div>
-      </div>
+      <div class="skeleton" style="height: 20rem"></div>
     }
 
     @case ('no-existe') {
@@ -25,177 +22,254 @@
     @case ('ok') {
       @if (datos(); as d) {
         <header class="encabezado">
-          <p class="eyebrow">NIT {{ d.empresa.nit }}</p>
-          <h1>{{ d.empresa.razon_social }}</h1>
-          <ul class="chips">
-            <li>{{ d.empresa.sector }}</li>
-            <li>Tamaño {{ d.empresa.tamano }}</li>
-            <li>{{ d.empresa.ciudad }}</li>
-          </ul>
+          <div>
+            <p class="eyebrow">NIT {{ d.empresa.nit }}</p>
+            <h1>{{ d.empresa.razon_social }}</h1>
+            <ul class="chips">
+              <li>{{ d.empresa.sector }}</li>
+              <li>Tamaño {{ d.empresa.tamano }}</li>
+              <li>{{ d.empresa.ciudad }}</li>
+            </ul>
+          </div>
+          <a
+            class="btn btn--dark"
+            [routerLink]="['/comparar']"
+            [queryParams]="{ a: d.empresa.nit }"
+          >
+            Comparar con otra empresa
+          </a>
         </header>
 
         @if (vigente(); as v) {
-          <div class="detalle__rejilla">
-            <article class="card resultado">
+          <section class="resumen" aria-label="Rating vigente">
+            <div class="resumen__rating card">
               <p class="eyebrow">Rating vigente</p>
-              <div class="resultado__rating">
+              <div class="resumen__badge">
                 <app-rating-badge [rating]="v.rating" [grande]="true" />
               </div>
-              <p class="resultado__grupo">{{ grupo() }}</p>
+              <p class="resumen__grupo">{{ grupo() }}</p>
               <app-gauge [score]="v.score" [rating]="v.rating" />
-              <p class="resultado__origen">
-                Calificada con <strong>{{ v.metodologia }} v{{ v.version }}</strong
-                ><br />
-                sobre los estados financieros de <strong>{{ v.anio_base }}</strong>
-              </p>
-            </article>
+            </div>
+            <div class="resumen__datos">
+              <app-franjas class="resumen__franjas" [pequena]="true" />
+              <dl>
+                <div>
+                  <dt>Calificada con</dt>
+                  <dd>{{ v.metodologia }} v{{ v.version }}</dd>
+                </div>
+                <div>
+                  <dt>Datos del año</dt>
+                  <dd>{{ v.anio_base }}</dd>
+                </div>
+                <div>
+                  <dt>Ejecutada por</dt>
+                  <dd>{{ v.ejecutado_por }}</dd>
+                </div>
+                <div>
+                  <dt>Fecha (Bogotá)</dt>
+                  <dd>{{ fecha(v.ejecutado_en) }}</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
 
-            <article class="card">
-              <div class="card__titulo">
-                <h2>Por qué este rating</h2>
-                <p>Puntos por cada regla de la metodología</p>
-              </div>
-              <ul class="reglas">
-                @for (r of v.detalle.reglas; track r.nombre) {
-                  <li>
-                    <div class="reglas__cabecera">
-                      <span class="reglas__titulo">{{ info(r.nombre).titulo }}</span>
-                      <span class="reglas__puntos"
-                        >{{ puntaje(r.puntos) }} <small>/ {{ r.maximo }} pts</small></span
-                      >
-                    </div>
-                    <div class="reglas__barra" role="presentation">
-                      <span
-                        [style.width.%]="(r.puntos / r.maximo) * 100"
-                        [style.background]="colorBarra(r)"
-                      ></span>
-                    </div>
-                    <p class="reglas__texto">
-                      <strong>{{ formatoValor(r) }}</strong>
-                      @if (r.valor === null) {
-                        · sin dato, no suma puntos
-                      } @else {
-                        · {{ info(r.nombre).descripcion }}
-                      }
-                    </p>
-                  </li>
-                }
-              </ul>
-              <details class="razones">
-                <summary>Ver todas las razones financieras calculadas</summary>
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Razón</th>
-                      <th scope="col">Valor</th>
-                      <th scope="col">En esta metodología</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (z of razones(); track z.nombre) {
-                      <tr>
-                        <td>{{ info(z.nombre).titulo }}</td>
-                        <td>{{ formatoRazon(z.nombre, z.valor) }}</td>
-                        <td>{{ z.puntuada ? 'Puntúa' : 'Solo informativa' }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </details>
-            </article>
+          <div
+            class="tabs"
+            role="tablist"
+            aria-label="Información de la empresa"
+            (keydown)="teclado($event)"
+          >
+            @for (t of vistas; track t.id) {
+              <button
+                type="button"
+                role="tab"
+                [id]="'tab-' + t.id"
+                [attr.aria-controls]="'panel-' + t.id"
+                [attr.aria-selected]="tab() === t.id"
+                [attr.tabindex]="tab() === t.id ? 0 : -1"
+                (click)="cambiarVista(t.id)"
+              >
+                {{ t.texto }}
+              </button>
+            }
           </div>
 
-          <article class="card traza">
-            <div class="card__titulo">
-              <h2>Trazabilidad</h2>
-              <p>Todo resultado se puede explicar y auditar</p>
-            </div>
-            <dl>
-              <div>
-                <dt>Metodología y versión</dt>
-                <dd>{{ v.metodologia }} · v{{ v.version }}</dd>
-              </div>
-              <div>
-                <dt>Ejecutado por</dt>
-                <dd>{{ v.ejecutado_por }}</dd>
-              </div>
-              <div>
-                <dt>Fecha y hora (Bogotá)</dt>
-                <dd>{{ fecha(v.ejecutado_en) }}</dd>
-              </div>
-              <div>
-                <dt>Año de los datos</dt>
-                <dd>{{ v.anio_base }}</dd>
-              </div>
-              <div class="traza__huella">
-                <dt>Huella de los insumos (SHA-256)</dt>
-                <dd>
-                  <code [attr.title]="v.input_hash">{{ hash(v.input_hash, 16, 8) }}</code>
-                  <button type="button" class="btn btn--ghost btn--sm" (click)="copiarHuella()">
-                    {{ copiado() ? 'Copiada ✓' : 'Copiar' }}
-                  </button>
-                </dd>
-              </div>
-            </dl>
-            <p class="muted traza__nota">
-              Los mismos datos con la misma metodología producen siempre la misma huella; si cambia
-              un dato o la versión, cambia la huella. Las calificaciones solo se agregan, nunca se
-              editan ni se borran.
-            </p>
-          </article>
+          <div
+            role="tabpanel"
+            [id]="'panel-' + tab()"
+            [attr.aria-labelledby]="'tab-' + tab()"
+            class="panel"
+          >
+            @switch (tab()) {
+              @case ('porque') {
+                <article class="card">
+                  <div class="card__titulo">
+                    <h2>Por qué este rating</h2>
+                    <p>Puntos por cada regla de la metodología</p>
+                  </div>
+                  <ul class="reglas">
+                    @for (r of v.detalle.reglas; track r.nombre) {
+                      <li>
+                        <div class="reglas__cabecera">
+                          <span class="reglas__titulo">{{ info(r.nombre).titulo }}</span>
+                          <span class="reglas__puntos"
+                            >{{ puntaje(r.puntos) }} <small>/ {{ r.maximo }} pts</small></span
+                          >
+                        </div>
+                        <div class="reglas__barra" role="presentation">
+                          <span
+                            [style.width.%]="(r.puntos / r.maximo) * 100"
+                            [style.background]="colorBarra(r)"
+                          ></span>
+                        </div>
+                        <p class="reglas__texto">
+                          <strong>{{ formatoValor(r) }}</strong>
+                          @if (r.valor === null) {
+                            · sin dato, no suma puntos
+                          } @else {
+                            · {{ info(r.nombre).descripcion }}
+                          }
+                        </p>
+                      </li>
+                    }
+                  </ul>
+                  <details class="razones">
+                    <summary>Ver todas las razones financieras calculadas</summary>
+                    <div class="tabla-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Razón</th>
+                            <th scope="col">Valor</th>
+                            <th scope="col">En esta metodología</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (z of razones(); track z.nombre) {
+                            <tr>
+                              <td>{{ info(z.nombre).titulo }}</td>
+                              <td>{{ formatoRazon(z.nombre, z.valor) }}</td>
+                              <td>{{ z.puntuada ? 'Puntúa' : 'Solo informativa' }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                </article>
+              }
 
-          <article class="card">
-            <div class="card__titulo">
-              <h2>Historial de calificaciones</h2>
-              <p>
-                {{ d.historial.length }}
-                {{ d.historial.length === 1 ? 'ejecución' : 'ejecuciones' }}
-              </p>
-            </div>
+              @case ('simulador') {
+                <app-simulador
+                  [codigo]="v.metodologia"
+                  [version]="v.version"
+                  [razones]="v.detalle.razones"
+                  [scoreReal]="v.score"
+                  [ratingReal]="v.rating"
+                />
+              }
 
-            @if (graficoDelHistorial(); as g) {
-              <app-chart
-                [config]="g"
-                [altura]="240"
-                descripcion="Evolución del score de la empresa entre ejecuciones"
-              />
-            }
+              @case ('trazabilidad') {
+                <article class="card traza">
+                  <div class="card__titulo">
+                    <h2>Trazabilidad</h2>
+                    <p>Todo resultado se puede explicar y auditar</p>
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>Metodología y versión</dt>
+                      <dd>{{ v.metodologia }} · v{{ v.version }}</dd>
+                    </div>
+                    <div>
+                      <dt>Ejecutado por</dt>
+                      <dd>{{ v.ejecutado_por }}</dd>
+                    </div>
+                    <div>
+                      <dt>Fecha y hora (Bogotá)</dt>
+                      <dd>{{ fecha(v.ejecutado_en) }}</dd>
+                    </div>
+                    <div>
+                      <dt>Año de los datos</dt>
+                      <dd>{{ v.anio_base }}</dd>
+                    </div>
+                    <div class="traza__huella">
+                      <dt>Huella de los insumos (SHA-256)</dt>
+                      <dd>
+                        <code [attr.title]="v.input_hash">{{ hash(v.input_hash, 16, 8) }}</code>
+                        <button
+                          type="button"
+                          class="btn btn--ghost btn--sm"
+                          (click)="copiarHuella()"
+                        >
+                          {{ copiado() ? 'Copiada ✓' : 'Copiar' }}
+                        </button>
+                      </dd>
+                    </div>
+                  </dl>
+                  <p class="muted traza__nota">
+                    Los mismos datos con la misma metodología producen siempre la misma huella; si
+                    cambia un dato o la versión, cambia la huella. Las calificaciones solo se
+                    agregan, nunca se editan ni se borran.
+                  </p>
+                </article>
+              }
 
-            <div class="tabla-wrap">
-              <table>
-                <caption class="sr-only">
-                  Historial de calificaciones, de la más reciente a la más antigua
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Fecha</th>
-                    <th scope="col">Rating</th>
-                    <th scope="col">Score</th>
-                    <th scope="col">Metodología</th>
-                    <th scope="col">Año base</th>
-                    <th scope="col">Ejecutó</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (h of d.historial; track h.id; let primero = $first) {
-                    <tr>
-                      <td>
-                        {{ fecha(h.ejecutado_en) }}
-                        @if (primero) {
-                          <span class="vigente">Vigente</span>
-                        }
-                      </td>
-                      <td><app-rating-badge [rating]="h.rating" /></td>
-                      <td>{{ puntaje(h.score) }}</td>
-                      <td>{{ h.metodologia }} v{{ h.version }}</td>
-                      <td>{{ h.anio_base }}</td>
-                      <td>{{ h.ejecutado_por }}</td>
-                    </tr>
+              @case ('historial') {
+                <article class="card">
+                  <div class="card__titulo">
+                    <h2>Historial de calificaciones</h2>
+                    <p>
+                      {{ d.historial.length }}
+                      {{ d.historial.length === 1 ? 'ejecución' : 'ejecuciones' }}
+                    </p>
+                  </div>
+
+                  @if (graficoDelHistorial(); as g) {
+                    <app-chart
+                      [config]="g"
+                      [altura]="240"
+                      descripcion="Evolución del score de la empresa entre ejecuciones"
+                    />
                   }
-                </tbody>
-              </table>
-            </div>
-          </article>
+
+                  <div class="tabla-wrap">
+                    <table>
+                      <caption class="sr-only">
+                        Historial de calificaciones, de la más reciente a la más antigua
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Fecha</th>
+                          <th scope="col">Rating</th>
+                          <th scope="col">Score</th>
+                          <th scope="col">Metodología</th>
+                          <th scope="col">Año base</th>
+                          <th scope="col">Ejecutó</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (h of d.historial; track h.id; let primero = $first) {
+                          <tr>
+                            <td>
+                              {{ fecha(h.ejecutado_en) }}
+                              @if (primero) {
+                                <span class="vigente">Vigente</span>
+                              }
+                            </td>
+                            <td><app-rating-badge [rating]="h.rating" /></td>
+                            <td>{{ puntaje(h.score) }}</td>
+                            <td>{{ h.metodologia }} v{{ h.version }}</td>
+                            <td>{{ h.anio_base }}</td>
+                            <td>{{ h.ejecutado_por }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              }
+            }
+          </div>
         } @else {
           <div class="card centrado">
             <h2>Esta empresa aún no tiene calificaciones</h2>

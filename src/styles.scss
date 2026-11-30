@@ -1,21 +1,31 @@
 /* ==========================================================================
    Sistema visual de "Rating Experto" (prototipo).
-   Principios: blanco y negro como base, mucho espacio, color solo con significado
-   (el riesgo), foco visible, contraste alto y respeto por prefers-reduced-motion.
+   Inspirado en los principios visuales de la banca colombiana: base blanca y tinta oscura,
+   acentos vivos (amarillo, morado, cian, verde, naranja) como detalle de identidad y franjas
+   de colores. Los colores de la escala de RIESGO (rating) tienen significado propio y siempre
+   van acompañados de la letra. Foco visible, contraste alto y respeto por prefers-reduced-motion.
    ========================================================================== */
 
 :root {
-  --ink: #0f0f0f;
-  --ink-2: #2b2b2b;
-  --muted: #5b5b57;
-  --line: #e3e3df;
+  /* Tintas y fondos */
+  --ink: #2d2a29;
+  --ink-2: #403c3b;
+  --muted: #625d5b;
+  --line: #e4e2e1;
   --paper: #ffffff;
-  --paper-2: #f6f6f3;
-  --paper-3: #efefea;
-  --focus: #0b5fff;
-  --radius: 16px;
+  --paper-2: #f4f4f4;
+  --paper-3: #ebebea;
+  /* Acentos de identidad (muestreados de la referencia visual) */
+  --amarillo: #ffdf00;
+  --amarillo-fuerte: #f0d000;
+  --morado: #a04dd0;
+  --cian: #00cdec;
+  --verde: #00cc8d;
+  --naranja: #ff7422;
+  --focus: #2d2a29;
+  --radius: 14px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.06);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 28px rgba(0, 0, 0, 0.08);
   --max: 1200px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -49,12 +59,12 @@ h4 {
   letter-spacing: -0.02em;
 }
 h1 {
-  font-size: clamp(2rem, 4.2vw, 3.25rem);
-  font-weight: 800;
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  font-weight: 700;
 }
 h2 {
   font-size: clamp(1.25rem, 2vw, 1.6rem);
-  font-weight: 750;
+  font-weight: 700;
 }
 h3 {
   font-size: 1.05rem;
@@ -68,8 +78,10 @@ a {
 }
 
 :focus-visible {
+  /* anillo oscuro + halo amarillo: se ve sobre fondos claros y oscuros */
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--amarillo);
   border-radius: 6px;
 }
 
@@ -131,10 +143,19 @@ a {
     transform: translateY(-1px);
   }
   &--primary {
+    background: var(--amarillo);
+    border-color: var(--amarillo);
+    color: var(--ink);
+    &:hover {
+      background: var(--amarillo-fuerte);
+      border-color: var(--amarillo-fuerte);
+    }
+  }
+  &--dark {
     background: var(--ink);
     color: #fff;
     &:hover {
-      background: #2b2b2b;
+      background: #000;
     }
   }
   &--ghost:hover {
@@ -248,5 +269,89 @@ tbody tr:hover td {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Bandas de color a todo el ancho (secciones) */
+.banda {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+.banda--gris {
+  background: var(--paper-2);
+}
+.banda--verde {
+  background: var(--verde);
+}
+.banda--oscura {
+  background: var(--ink);
+  color: #fff;
+}
+.banda--oscura .muted {
+  color: #cfcac8;
+}
+
+/* Tarjeta con barra de acción inferior (flecha amarilla) */
+.tarjeta-accion {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: #fff;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s;
+  &:hover {
+    transform: translateY(-3px);
+  }
+  &__cuerpo {
+    display: grid;
+    gap: 0.45rem;
+    padding: 1.4rem 1.4rem 1.1rem;
+    h3 {
+      font-size: 1.1rem;
+    }
+    p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  }
+  &__pie {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem;
+    border-top: 1px solid var(--ink);
+    font-weight: 700;
+  }
+}
+
+/* Pestañas con subrayado amarillo */
+.tabs {
+  display: flex;
+  background: #fff;
+  box-shadow: var(--shadow);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  [role='tab'] {
+    flex: 1 0 auto;
+    padding: 1rem 1.25rem;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+    &:hover {
+      background: var(--paper-2);
+    }
+    &[aria-selected='true'] {
+      border-bottom-color: var(--amarillo);
+      border-bottom-width: 4px;
+      color: var(--ink);
+      font-weight: 750;
+    }
   }
 }

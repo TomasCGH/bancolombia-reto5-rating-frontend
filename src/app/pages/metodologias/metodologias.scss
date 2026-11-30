@@ -1,0 +1,236 @@
+/* Esta pantalla termina en una banda de color a todo el ancho: se anula el margen del pie
+   para que no quede una franja blanca entre las dos. */
+:host {
+  display: block;
+  margin-bottom: -4rem;
+}
+
+.pagina {
+  padding-block: 1.25rem 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.cabecera-pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  padding-block: 0.5rem 1.5rem;
+  &__texto {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+}
+.banda {
+  margin-top: 1rem;
+}
+
+.pasos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 2rem;
+  align-items: center;
+  &__intro {
+    display: grid;
+    gap: 0.6rem;
+  }
+  &__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+}
+.paso {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  background: #fff;
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow);
+  p {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  &__n {
+    flex: none;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--amarillo);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+  }
+}
+
+.bloque {
+  margin-top: 2rem;
+}
+.titulo-seccion {
+  margin-bottom: 1rem;
+}
+.dos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.texto {
+  margin-block: 0.6rem 1.25rem;
+}
+
+.ejemplo {
+  background: var(--paper-2);
+  border-radius: var(--radius-sm);
+  padding: 1.1rem;
+  display: grid;
+  gap: 0.6rem;
+  &__barra {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-radius: 999px;
+    overflow: hidden;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    span {
+      padding: 0.4rem 0.25rem;
+    }
+  }
+  &__cero {
+    background: #ebebea;
+  }
+  &__medio {
+    background: var(--amarillo);
+  }
+  &__todo {
+    background: var(--verde);
+  }
+  &__marcas {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+}
+
+.escala td,
+.escala th {
+  padding-block: 0.55rem;
+}
+
+.metodologias {
+  display: grid;
+  gap: 1rem;
+}
+.metodologia {
+  display: grid;
+  gap: 1rem;
+  &__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  &__uso {
+    background: var(--paper-2);
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    strong {
+      font-size: 1.05rem;
+    }
+  }
+  &__descripcion {
+    color: var(--ink-2);
+  }
+}
+.versiones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.version {
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  &[aria-pressed='true'] {
+    background: var(--amarillo);
+    border-color: var(--amarillo);
+    font-weight: 800;
+  }
+}
+.pesos {
+  display: flex;
+  height: 2.1rem;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  span {
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--ink);
+    min-width: 0;
+  }
+  span + span {
+    border-left: 2px solid #fff;
+  }
+}
+.punto {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.cambio {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  background: var(--amarillo);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.invitacion {
+  margin-top: 3rem;
+  color: var(--ink);
+  &__fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    p {
+      margin-top: 0.4rem;
+      max-width: 56ch;
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .cabecera-pagina,
+  .pasos,
+  .dos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cabecera-pagina__franjas {
+    max-width: 22rem;
+  }
+}

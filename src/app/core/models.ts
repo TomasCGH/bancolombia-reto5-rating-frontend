@@ -88,3 +88,32 @@ export interface Resumen {
   por_sector: { sector: string; empresas: number; score_promedio: number }[];
   por_metodologia: { metodologia: string; version: number; empresas: number }[];
 }
+
+/** Una regla de una metodología: `malo` da 0 puntos, `bueno` da `maximo` puntos. */
+export interface ReglaMetodologia {
+  nombre: string;
+  malo: number;
+  bueno: number;
+  maximo: number;
+}
+
+export interface MetodologiaInfo {
+  codigo: string;
+  version: number;
+  nombre: string;
+  descripcion: string;
+  empresas: number;
+  reglas: ReglaMetodologia[];
+}
+
+export type NombreRazon = keyof Razones;
+
+/** Razones financieras que se envían al simulador (crecimiento_ventas puede faltar). */
+export type RazonesSimuladas = { [K in NombreRazon]: number | null };
+
+export interface Simulacion {
+  metodologia: { codigo: string; version: number };
+  score: number;
+  rating: Rating;
+  reglas: Regla[];
+}

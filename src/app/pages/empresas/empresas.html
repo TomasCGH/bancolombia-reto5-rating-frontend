@@ -1,4 +1,5 @@
 <section class="container pagina">
+  <app-migas [items]="migas" />
   <header class="pagina__cabecera">
     <p class="eyebrow">Portafolio</p>
     <h1>Empresas</h1>
@@ -85,15 +86,27 @@
             </button>
           </div>
         } @else {
-          <p class="conteo muted">
-            @if (vista().modo === 'lista') {
-              Mostrando {{ desde() }}–{{ hasta() }} de {{ entero(vista().total) }} empresas
-            } @else {
-              {{ vista().total }} resultado{{ vista().total === 1 ? '' : 's' }} para «{{
-                parametros().q
-              }}»
-            }
-          </p>
+          <div class="conteo-fila">
+            <p class="conteo muted">
+              @if (vista().modo === 'lista') {
+                Mostrando {{ desde() }}–{{ hasta() }} de {{ entero(vista().total) }} empresas
+              } @else {
+                {{ vista().total }} resultado{{ vista().total === 1 ? '' : 's' }} para «{{
+                  parametros().q
+                }}»
+              }
+            </p>
+            <a class="btn btn--ghost btn--sm" [href]="urlCsv()" download="calificaciones.csv">
+              Exportar CSV
+              <span class="sr-only"> con los filtros de sector, rating y orden</span>
+            </a>
+          </div>
+          @if (vista().modo === 'busqueda') {
+            <p class="muted nota-csv">
+              El CSV incluye todas las empresas que cumplan el sector y el rating elegidos; no
+              aplica la búsqueda por texto.
+            </p>
+          }
           <div class="tabla-wrap card">
             <table>
               <caption class="sr-only">

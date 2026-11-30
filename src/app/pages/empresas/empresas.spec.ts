@@ -84,4 +84,27 @@ describe('Empresas', () => {
     f.detectChanges();
     expect(el.querySelector('app-estado-error')).toBeTruthy();
   });
+
+  it('«Exportar CSV» apunta al backend con los mismos filtros del listado', async () => {
+    const { f, http, el } = await montar({ sector: 'agro', rating: 'ccc', orden: 'peor' });
+    http
+      .expectOne((r) => r.url.endsWith('/api/calificaciones'))
+      .flush({ total: 3, items: [fila(1, 'CCC', 40)] });
+    f.detectChanges();
+    const enlace = [...el.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Exportar CSV'),
+    )!;
+    expect(enlace.getAttribute('href')).toMatch(
+      /\/api\/exportar\.csv\?sector=AGRO&rating=CCC&orden=peor$/,
+    );
+    expect(enlace.hasAttribute('download')).toBe(true);
+    expect(el.querySelector('.nota-csv')).toBeNull(); // la nota solo aparece al buscar por texto
+  });
+
+  it('al buscar por texto avisa que el CSV no aplica la búsqueda', async () => {
+    const { f, http, el } = await montar({ q: 'Andina' });
+    http.expectOne((r) => r.url.endsWith('/api/empresas')).flush([fila(1, 'AA', 85)]);
+    f.detectChanges();
+    expect(el.querySelector('.nota-csv')?.textContent).toContain('no aplica la búsqueda');
+  });
 });

@@ -1,0 +1,238 @@
+<section class="container pagina">
+  <app-migas [items]="migas" />
+
+  <header class="cabecera-pagina">
+    <div class="cabecera-pagina__texto">
+      <p class="eyebrow">Cómo se califica</p>
+      <h1>Una sola escala para todas las metodologías</h1>
+      <p class="lead">
+        Cada metodología mira las razones financieras que mejor describen a su tipo de empresa, pero
+        todas terminan en el mismo score de 0 a 100 y en la misma escala de rating. Por eso se
+        pueden comparar entre sí.
+      </p>
+    </div>
+    <app-franjas class="cabecera-pagina__franjas" />
+  </header>
+</section>
+
+<section class="banda banda--gris">
+  <div class="container pasos">
+    <div class="pasos__intro">
+      <h2>1. Cómo se elige la metodología</h2>
+      <p class="muted">
+        Hoy esta decisión es manual y hay unas 25 metodologías. Aquí la toma una sola regla, siempre
+        la misma, en este orden:
+      </p>
+    </div>
+    <ol class="pasos__lista">
+      <li class="paso">
+        <span class="paso__n">1</span>
+        <div>
+          <strong>¿Es del sector construcción?</strong>
+          <p>Sí → metodología <b>CONSTRUCCION</b></p>
+        </div>
+      </li>
+      <li class="paso">
+        <span class="paso__n">2</span>
+        <div>
+          <strong>¿Es una empresa mediana o grande?</strong>
+          <p>Sí → metodología <b>CORPORATIVA</b></p>
+        </div>
+      </li>
+      <li class="paso">
+        <span class="paso__n">3</span>
+        <div>
+          <strong>En cualquier otro caso</strong>
+          <p>Metodología <b>PYME</b></p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="container bloque">
+  <div class="dos">
+    <article class="card">
+      <h2>2. Cómo se calcula el score</h2>
+      <p class="muted texto">
+        Cada regla compara una razón financiera con dos umbrales: <strong>«malo»</strong> (da 0
+        puntos) y <strong>«bueno»</strong> (da todos los puntos de esa regla). En medio, los puntos
+        crecen en línea recta. El score es el total de puntos sobre el máximo, de 0 a 100.
+      </p>
+      <div class="ejemplo">
+        <p class="eyebrow">Ejemplo con la liquidez de una pyme</p>
+        <div class="ejemplo__barra" aria-hidden="true">
+          <span class="ejemplo__cero">0 pts</span><span class="ejemplo__medio">15 pts</span
+          ><span class="ejemplo__todo">30 pts</span>
+        </div>
+        <div class="ejemplo__marcas" aria-hidden="true">
+          <span>0,70×</span><span>1,10×</span><span>1,50×</span>
+        </div>
+        <p>
+          En PYME, la liquidez da <strong>0 puntos en 0,70×</strong> y
+          <strong>30 puntos desde 1,50×</strong>. Una empresa con 1,10× está justo a la mitad del
+          camino, así que obtiene <strong>15 puntos</strong>. Si no hay dato, la regla no suma.
+        </p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>3. De score a rating</h2>
+      <p class="muted texto">La misma tabla vale para todas las metodologías.</p>
+      <table class="escala">
+        <caption class="sr-only">
+          Escala de rating según el score
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Rating</th>
+            <th scope="col">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of escala; track e.rating) {
+            <tr>
+              <td><app-rating-badge [rating]="e.rating" /></td>
+              <td>
+                {{
+                  e.minimo === 0
+                    ? 'menos de 30'
+                    : e.rating === 'AAA'
+                      ? '90 a 100'
+                      : e.minimo + ' a menos de ' + (e.minimo + 10)
+                }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+  </div>
+</section>
+
+<section class="container bloque">
+  <h2 class="titulo-seccion">4. Las metodologías, regla por regla</h2>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <div class="skeleton" style="height: 18rem" aria-busy="true"></div>
+    }
+    @case ('error') {
+      <app-estado-error (reintentar)="cargar()" />
+    }
+    @case ('ok') {
+      <div class="metodologias">
+        @for (g of grupos(); track g.codigo) {
+          @let m = versionActual(g);
+          <article class="card metodologia">
+            <header class="metodologia__cabecera">
+              <div>
+                <h3>{{ g.codigo }}</h3>
+                <p class="muted">{{ m.nombre }}</p>
+              </div>
+              <p class="metodologia__uso">
+                <strong>{{ entero(m.empresas) }}</strong>
+                {{ m.empresas === 1 ? 'empresa la usa' : 'empresas la usan' }} hoy
+              </p>
+            </header>
+
+            @if (g.versiones.length > 1) {
+              <div class="versiones" role="group" [attr.aria-label]="'Versiones de ' + g.codigo">
+                @for (v of g.versiones; track v.version) {
+                  <button
+                    type="button"
+                    class="version"
+                    [attr.aria-pressed]="m.version === v.version"
+                    (click)="elegir(g.codigo, v.version)"
+                  >
+                    Versión {{ v.version }}
+                    @if (v.version === g.vigente) {
+                      · vigente
+                    }
+                  </button>
+                }
+              </div>
+            }
+            <p class="metodologia__descripcion">{{ m.descripcion }}</p>
+
+            <p class="eyebrow">Cómo se reparten los 100 puntos</p>
+            <div
+              class="pesos"
+              role="img"
+              [attr.aria-label]="'Pesos: ' + m.reglas.length + ' reglas que suman 100 puntos'"
+            >
+              @for (r of m.reglas; track r.nombre; let i = $index) {
+                <span
+                  [style.width.%]="r.maximo"
+                  [style.background]="acento(i)"
+                  [title]="info(r.nombre).titulo + ': ' + r.maximo + ' puntos'"
+                  >{{ r.maximo }}</span
+                >
+              }
+            </div>
+
+            <div class="tabla-wrap">
+              <table>
+                <caption class="sr-only">
+                  Reglas de
+                  {{
+                    g.codigo
+                  }}
+                  versión
+                  {{
+                    m.version
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Regla</th>
+                    <th scope="col">Peso</th>
+                    <th scope="col">0 puntos en</th>
+                    <th scope="col">Todos los puntos desde</th>
+                    <th scope="col">Se premia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of m.reglas; track r.nombre; let i = $index) {
+                    <tr>
+                      <td>
+                        <span
+                          class="punto"
+                          [style.background]="acento(i)"
+                          aria-hidden="true"
+                        ></span>
+                        <strong>{{ info(r.nombre).titulo }}</strong>
+                        @for (c of cambios(g, m, r); track c) {
+                          <span class="cambio">{{ c }}</span>
+                        }
+                      </td>
+                      <td>{{ r.maximo }} pts</td>
+                      <td>{{ formato(r.nombre, r.malo) }}</td>
+                      <td>{{ formato(r.nombre, r.bueno) }}</td>
+                      <td>{{ r.bueno > r.malo ? 'Más alto' : 'Más bajo' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+</section>
+
+<section class="banda banda--verde invitacion">
+  <div class="container invitacion__fila">
+    <div>
+      <h2>¿Y si los números fueran otros?</h2>
+      <p>
+        Abre una empresa y usa el simulador: mueves una razón financiera y ves cómo cambia el score
+        y el rating.
+      </p>
+    </div>
+    <a class="btn btn--dark" routerLink="/empresas" [queryParams]="{ orden: 'mejor' }"
+      >Elegir una empresa <app-flecha
+    /></a>
+  </div>
+</section>
