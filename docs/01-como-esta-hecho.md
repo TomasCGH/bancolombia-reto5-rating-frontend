@@ -160,7 +160,7 @@ que no es el sitio de ninguna entidad. `app.routes.ts` decide qué componente va
 
 ## 6. Cómo se prueba
 
-`npm test` ejecuta 86 pruebas con Vitest y jsdom (un «navegador falso» sin pantalla):
+`npm test` ejecuta 101 pruebas con Vitest y jsdom (un «navegador falso» sin pantalla):
 
 - **Funciones puras** (`rating`, `formato`, `graficos`): la escala coincide con la del backend (todos los límites: 89,99 → AA, 90 → AAA…),
   los grupos de riesgo suman el total, las fechas se convierten a hora de Bogotá.
@@ -198,6 +198,41 @@ midiendo `scrollWidth` en un navegador de móvil real, no a ojo.
 Para comprobarlo no basta mirar: un script mide el cuadro del texto y el de las franjas en cuatro anchos y avisa si se
 tocan. Se arregló reduciendo las franjas y, en pantallas angostas (donde todo se apila), sacándolas del posicionamiento
 absoluto para que queden **debajo** de los datos.
+
+### Un error «a veces»: gráficos vacíos al volver al Inicio
+
+**Síntoma (reportado desde un Mac):** al abrir el Inicio directamente los gráficos salen; si entras a otra pantalla y vuelves, a veces
+las tarjetas aparecen con su título pero **sin gráfico**, y solo recargar lo arregla. El hueco tenía la altura correcta, o sea que el
+componente existía pero el lienzo (`<canvas>`) quedó sin dibujar.
+
+**Qué se hizo para encontrarlo.** Se intentó reproducir con más de 100 recorridos en Chrome: clics reales con scroll, botón «atrás»,
+búsqueda desde el inicio, peticiones lentas que se cancelan a mitad, CPU 6 veces más lenta, pantalla Retina y «reducir movimiento».
+Una prueba automática leía los **píxeles** del lienzo (que exista un `<canvas>` no basta). **No se pudo reproducir**, y no se pudo
+probar Safari (el entorno no permite descargar WebKit).
+
+**Decisión.** Como no se encontró una causa única, se blindó el punto exacto donde puede ocurrir, sea cual sea la causa
+(`ChartComponent`, ver `shared/chart.ts`):
+
+| Si pasa esto… | …el componente hace esto |
+|---|---|
+| Crear el gráfico lanza un error | Lo reintenta hasta 3 veces; si no lo logra, muestra «No se pudo dibujar este gráfico» en vez de un hueco mudo |
+| El gráfico nace sin tamaño (el contenedor aún no estaba medido) | A los 120 ms lo vuelve a medir; si sigue sin tamaño, lo recrea |
+| Termina la animación y el lienzo está vacío | Lo recrea desde cero, sin animación |
+| La pestaña vuelve a verse, la página regresa de la caché del navegador, o el navegador recupera la memoria del lienzo | Hace la misma comprobación |
+
+La comprobación copia el lienzo a una miniatura de 32×32 y mira si hay algún píxel con color: es barata y no depende de la causa.
+Cada reparación deja un aviso en la consola (`Gráfico … se vuelve a crear`); en el uso normal **no aparece ninguno**, así que si lo ves, es
+información útil.
+
+**Lecciones.**
+1. Una prueba que mira píxeles (no «existe el elemento») es la única que habría detectado el síntoma.
+2. Para probar `ChartComponent` no se usa `vi.mock('chart.js')`: el ejecutor de Angular reutiliza módulos ya cargados por otros archivos
+   y el mock funcionaba solo según el orden, así que la prueba fallaba 2 de cada 3 veces. Se resolvió con **inyección de dependencias**
+   (`FABRICA_GRAFICO`): el componente pide «cómo crear un gráfico» y la prueba le da uno falso que puede fallar o nacer sin tamaño.
+3. Al medir, ojo con lo que mide el propio instrumento: el aviso `Canvas2D … willReadFrequently` salía del script de medición, no de la app.
+
+**Si te vuelve a pasar:** abre la consola del navegador (F12 → Console) *antes* de recargar y busca líneas que empiecen por «Gráfico» o
+«No se pudo crear el gráfico»: dicen cuál de los casos de arriba fue.
 
 ## 8. Si tu equipo no puede con Node 22
 

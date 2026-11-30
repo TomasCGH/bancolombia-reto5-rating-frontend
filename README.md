@@ -86,7 +86,7 @@ Por defecto la app llama a `http://localhost:8000`. Para cambiarlo sin tocar el 
 |---|---|
 | `npm start` | Servidor de desarrollo con recarga automática (puerto 4200) |
 | `npm run build` | Compila para producción en `dist/rating-frontend` (~280 kB iniciales, ~76 kB comprimidos) |
-| `npm test` | Pruebas unitarias (Vitest + jsdom), 86 pruebas |
+| `npm test` | Pruebas unitarias (Vitest + jsdom), 101 pruebas |
 
 ## Estructura
 
