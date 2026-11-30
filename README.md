@@ -73,12 +73,10 @@ desde otro origen, arranca el backend con `CORS_ORIGINS="https://tu-origen"`.
 
 ### Apuntar a otro backend
 
-Por defecto la app llama a `http://localhost:8000`. Para cambiarlo sin tocar el código, define
-`window.RATING_API_URL` antes de que arranque Angular, por ejemplo con un `<script>` en `src/index.html`:
-
-```html
-<script>window.RATING_API_URL = 'https://mi-backend.example.com';</script>
-```
+Por defecto la app llama a `http://localhost:8000`. Esa URL se define en [`public/config.js`](public/config.js), un
+archivo que se carga **antes** de que arranque Angular y fija `window.RATING_API_URL`. Para probar contra otro
+backend en tu computador, cambia la URL ahí. Al **desplegar**, ese archivo se reemplaza automáticamente con la
+URL real (variable `RATING_API_URL`): ver [docs/03](docs/03-ci-cd-y-despliegue.md).
 
 ## Comandos
 
@@ -87,6 +85,8 @@ Por defecto la app llama a `http://localhost:8000`. Para cambiarlo sin tocar el 
 | `npm start` | Servidor de desarrollo con recarga automática (puerto 4200) |
 | `npm run build` | Compila para producción en `dist/rating-frontend` (~280 kB iniciales, ~76 kB comprimidos) |
 | `npm test` | Pruebas unitarias (Vitest + jsdom), 101 pruebas |
+| `npm run test:scripts` | Pruebas (con el ejecutor integrado de Node) del script que escribe `config.js` al desplegar, 14 pruebas |
+| `npm run build:despliegue` | Lo que corre Vercel: compila y escribe `config.js` con `RATING_API_URL` (en CI esa variable es obligatoria) |
 
 ## Estructura
 
@@ -100,10 +100,20 @@ src/app/
 └── styles.scss  sistema visual (paleta, tipografía, botones, tarjetas, bandas, pestañas, tablas)
 ```
 
+Fuera de `src/app/`:
+
+```
+public/config.js              URL del backend (se reemplaza al desplegar)
+scripts/escribir-config.mjs   escribe config.js al desplegar y valida la URL (+ sus pruebas)
+vercel.json                   configuración de Vercel (compilación, rutas, cabeceras)
+.github/workflows/ci-cd.yml   CI (pruebas y compilación) y CD (publicación en Vercel)
+```
+
 ## Documentación
 
 - [docs/01-como-esta-hecho.md](docs/01-como-esta-hecho.md) — cómo funciona por dentro, pieza por pieza, con los conceptos de Angular explicados y las preguntas probables de una entrevista.
 - [docs/02-diseno-y-experiencia.md](docs/02-diseno-y-experiencia.md) — de dónde sale el estilo, qué se tomó y qué no, decisiones de diseño y accesibilidad.
+- [docs/03-ci-cd-y-despliegue.md](docs/03-ci-cd-y-despliegue.md) — CI/CD con GitHub Actions, despliegue en Vercel (y el backend en Render), paso a paso, qué tan difícil es y cómo depurarlo.
 - Exportar el CSV y **llevarlo a Power BI**: guía paso a paso en el
   [repositorio del backend](https://github.com/TomasCGH/bancolombia-reto5-rating-experto) (`docs/02-exportar-csv-y-power-bi.md`).
 

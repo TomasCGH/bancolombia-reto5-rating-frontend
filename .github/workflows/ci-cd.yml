@@ -1,0 +1,147 @@
+# CI/CD del frontend «Rating Experto».
+#
+#   CI (integración continua): en cada PR y en cada push a main → instala, prueba y compila.
+#   CD (despliegue continuo):  si el CI pasó → publica en Vercel
+#                                · PR   → «vista previa» con su propia URL (se comenta en el PR)
+#                                · main → producción
+#
+# Para activar el despliegue hay que crear 3 secretos y 1 variable (ver docs/03-ci-cd-y-despliegue.md).
+# Mientras no existan, el CI funciona igual y el despliegue se omite con un aviso (no falla).
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # botón «Run workflow»: vuelve a publicar main sin tocar el código
+
+# Un solo despliegue a la vez por rama. En PRs se cancela el anterior (ya está desactualizado);
+# en main NO se cancela, para no cortar una publicación a la mitad.
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  VERCEL_CLI: vercel@68
+
+jobs:
+  # ---------------------------------------------------------------------------------------------
+  # CI: ¿el código se instala, pasa las pruebas y compila?
+  # ---------------------------------------------------------------------------------------------
+  calidad:
+    name: Pruebas y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm # guarda ~/.npm entre ejecuciones; la clave es package-lock.json
+
+      - name: Instalar dependencias (idéntico al package-lock.json)
+        run: npm ci
+
+      - name: Pruebas del script de configuración
+        run: npm run test:scripts
+
+      - name: Pruebas de la aplicación (vitest)
+        run: npm test -- --watch=false
+
+      - name: Compilar para producción
+        run: npm run build
+
+  # ---------------------------------------------------------------------------------------------
+  # CD: publicar en Vercel. Un solo trabajo para PR (vista previa) y main (producción).
+  # ---------------------------------------------------------------------------------------------
+  desplegar:
+    name: Desplegar en Vercel
+    needs: calidad # solo se publica si el CI pasó
+    # PR de este mismo repositorio (los de forks no reciben secretos) o push/botón sobre main.
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    permissions:
+      contents: read
+      pull-requests: write # para comentar la URL de la vista previa en el PR
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      RATING_API_URL: ${{ vars.RATING_API_URL }} # URL https:// del backend; la lee scripts/escribir-config.mjs
+      ES_PRODUCCION: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - name: Comprobar que Vercel está configurado
+        id: config
+        run: |
+          faltan=""
+          for nombre in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            [ -n "${!nombre}" ] || faltan="$faltan $nombre"
+          done
+          if [ -n "$faltan" ]; then
+            echo "::warning title=Despliegue omitido::Faltan estos secretos del repositorio:$faltan. Guía: docs/03-ci-cd-y-despliegue.md"
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.listo == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.config.outputs.listo == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Instalar la CLI de Vercel
+        if: steps.config.outputs.listo == 'true'
+        run: npm install --global "$VERCEL_CLI"
+
+      # 1) Trae la configuración del proyecto (y sus variables de entorno) desde Vercel.
+      - name: vercel pull
+        if: steps.config.outputs.listo == 'true'
+        run: |
+          if [ "$ES_PRODUCCION" = "true" ]; then entorno=production; else entorno=preview; fi
+          vercel pull --yes --environment="$entorno" --token="$VERCEL_TOKEN"
+
+      # 2) Compila AQUÍ (en el runner): instalación + `npm run build:despliegue` según vercel.json.
+      - name: vercel build
+        if: steps.config.outputs.listo == 'true'
+        run: |
+          if [ "$ES_PRODUCCION" = "true" ]; then bandera="--prod"; else bandera=""; fi
+          vercel build $bandera --token="$VERCEL_TOKEN"
+
+      # 3) Sube lo ya compilado (--prebuilt): Vercel no vuelve a compilar. Imprime la URL por stdout.
+      - name: vercel deploy
+        id: publicar
+        if: steps.config.outputs.listo == 'true'
+        run: |
+          if [ "$ES_PRODUCCION" = "true" ]; then bandera="--prod"; else bandera=""; fi
+          url=$(vercel deploy --prebuilt $bandera --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            if [ "$ES_PRODUCCION" = "true" ]; then echo "### 🚀 Producción"; else echo "### 👀 Vista previa"; fi
+            echo
+            echo "$url"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comentar la vista previa en el PR
+        if: steps.config.outputs.listo == 'true' && github.event_name == 'pull_request'
+        continue-on-error: true # es un adorno: si falla, el despliegue sigue siendo válido
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.publicar.outputs.url }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr comment "$PR" --edit-last --create-if-none \
+            --body "👀 **Vista previa lista:** $URL
+          Commit \`${COMMIT:0:7}\`. Recuerda que el backend debe permitir este dominio en \`CORS_ORIGINS\`."

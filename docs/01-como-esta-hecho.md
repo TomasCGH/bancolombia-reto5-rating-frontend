@@ -73,7 +73,7 @@ avisa en el punto exacto donde la app lo usa.
 | Archivo | Qué hace |
 |---|---|
 | `models.ts` | Tipos TypeScript que describen el JSON del backend (`Resumen`, `Calificacion`, `HistorialEmpresa`…). |
-| `config.ts` | `API_URL`: dirección del backend (por defecto `http://localhost:8000`, sobrescribible con `window.RATING_API_URL`). |
+| `config.ts` | `API_URL`: dirección del backend (por defecto `http://localhost:8000`, sobrescribible con `window.RATING_API_URL`, que fija `public/config.js`; al desplegar lo reemplaza `scripts/escribir-config.mjs`). |
 | `api.service.ts` | Los métodos que llaman al backend (`resumen`, `calificaciones`, `empresas`, `historial`, `metodologias`, `simular`) y `urlExportacion`, que arma la dirección del CSV. Ignora filtros vacíos para no ensuciar la URL. |
 | `carga.ts` | `CargaService` (cuenta las cargas en curso, nunca baja de cero) y `cargaInterceptor` (lo conecta a cada petición HTTP). |
 | `rating.ts` | La escala AAA→D: color, tinte y grupo de riesgo de cada rating; `LIMITES_RATING` (mínimo de cada rating); explicación en español de cada regla; `scoreARating` (misma escala que el backend); `formatearRazon` («1,90×» o «36,5 %» según la razón). |
