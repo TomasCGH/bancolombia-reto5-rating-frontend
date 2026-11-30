@@ -1,0 +1,71 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<div class="utilidad">
+  <div class="container utilidad__fila">
+    <p>
+      <span class="utilidad__punto" aria-hidden="true"></span>Prototipo · Reto 5 · datos 100 %
+      sintéticos
+    </p>
+    <nav aria-label="Repositorios del proyecto">
+      <a [href]="repoBackend" target="_blank" rel="noopener">Backend</a>
+      <a [href]="repoFrontend" target="_blank" rel="noopener">Frontend</a>
+    </nav>
+  </div>
+</div>
+
+<header class="cabecera">
+  <div class="container cabecera__fila">
+    <a routerLink="/" class="marca" aria-label="Rating Experto, ir al panorama">
+      <svg class="marca__logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#0f0f0f" />
+        <rect x="6" y="17" width="5" height="9" rx="1.5" fill="#fff" />
+        <rect x="13.5" y="11" width="5" height="15" rx="1.5" fill="#fff" />
+        <rect x="21" y="6" width="5" height="20" rx="1.5" fill="#fff" />
+      </svg>
+      <span>Rating Experto</span>
+    </a>
+
+    <nav class="menu" aria-label="Principal">
+      <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }"
+        >Panorama</a
+      >
+      <a routerLink="/empresas" routerLinkActive="activo">Empresas</a>
+    </nav>
+
+    <a class="btn btn--primary btn--sm cabecera__cta" routerLink="/empresas">Buscar empresa</a>
+  </div>
+</header>
+
+<main id="contenido" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="pie">
+  <div class="container pie__rejilla">
+    <div>
+      <p class="pie__marca">Rating Experto</p>
+      <p class="muted">
+        Simulación de un modelo unificado de calificación de riesgo: un motor, varias metodologías y
+        trazabilidad completa.
+      </p>
+    </div>
+    <nav aria-label="Navegación del pie">
+      <p class="pie__titulo">Explorar</p>
+      <a routerLink="/">Panorama</a>
+      <a routerLink="/empresas">Empresas</a>
+      <a routerLink="/empresas" [queryParams]="{ orden: 'peor' }">Mayor riesgo</a>
+    </nav>
+    <nav aria-label="Código fuente">
+      <p class="pie__titulo">Código</p>
+      <a [href]="repoBackend" target="_blank" rel="noopener">Repositorio del backend</a>
+      <a [href]="repoFrontend" target="_blank" rel="noopener">Repositorio del frontend</a>
+    </nav>
+  </div>
+  <div class="container pie__aviso">
+    <p>
+      Prototipo académico con datos sintéticos. No es un producto, un servicio ni el sitio de
+      ninguna entidad financiera, y las calificaciones que muestra no tienen validez real. ©
+      {{ anio }}
+    </p>
+  </div>
+</footer>
