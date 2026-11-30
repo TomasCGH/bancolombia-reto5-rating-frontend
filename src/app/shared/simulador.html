@@ -1,0 +1,105 @@
+@if (estado() === 'error') {
+  <div class="card aviso" role="alert">
+    <h3>No pudimos usar el simulador</h3>
+    <p class="muted">
+      Revisa que el backend esté corriendo y que sea la versión con <code>/api/simular</code>.
+    </p>
+  </div>
+} @else if (metodologia(); as m) {
+  <div class="sim">
+    <section class="card sim__controles" aria-labelledby="sim-titulo">
+      <div class="card__titulo">
+        <h2 id="sim-titulo">Mueve los números</h2>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          [disabled]="!modificado()"
+          (click)="restablecer()"
+        >
+          Restablecer valores reales
+        </button>
+      </div>
+      <p class="muted sim__intro">
+        Cada control es una razón financiera de <strong>{{ m.nombre }}</strong>. El fondo del
+        control muestra cómo se puntúa: <span class="leyenda leyenda--0">0 puntos</span>
+        <span class="leyenda leyenda--p">puntos parciales</span>
+        <span class="leyenda leyenda--t">puntos completos</span>
+      </p>
+
+      @for (r of m.reglas; track r.nombre) {
+        @let l = limites(r);
+        <div class="control">
+          <div class="control__fila">
+            <label [for]="'sim-' + r.nombre">{{ info(r.nombre).titulo }}</label>
+            <output [for]="'sim-' + r.nombre" class="control__valor">
+              {{ sinDato(r.nombre) ? 'Sin dato' : formato(r.nombre, valorActual(r.nombre)) }}
+            </output>
+          </div>
+          <input
+            type="range"
+            [id]="'sim-' + r.nombre"
+            [min]="l.min"
+            [max]="l.max"
+            [step]="l.step"
+            [value]="valorActual(r.nombre)"
+            [style.background]="l.fondo"
+            [attr.aria-valuetext]="
+              sinDato(r.nombre) ? 'Sin dato' : formato(r.nombre, valorActual(r.nombre))
+            "
+            (input)="cambiar(r.nombre, $any($event.target).valueAsNumber)"
+          />
+          <p class="control__nota">
+            0 puntos en {{ formato(r.nombre, r.malo) }} · {{ r.maximo }} puntos desde
+            {{ formato(r.nombre, r.bueno) }}
+            ({{ l.mejorAlto ? 'mientras más alto, mejor' : 'mientras más bajo, mejor' }}).
+          </p>
+        </div>
+      }
+    </section>
+
+    <section class="card sim__resultado" aria-live="polite" aria-labelledby="sim-res">
+      <h2 id="sim-res" class="sr-only">Resultado de la simulación</h2>
+      @if (resultado(); as r) {
+        <p class="eyebrow">Con estos números</p>
+        <div class="sim__rating"><app-rating-badge [rating]="r.rating" [grande]="true" /></div>
+        <app-gauge [score]="r.score" [rating]="r.rating" />
+        <p class="sim__delta" [class.sube]="delta() > 0.05" [class.baja]="delta() < -0.05">
+          @if (delta() > 0.05) {
+            ▲ {{ puntaje(delta()) }} puntos más que el real ({{ puntaje(scoreReal()) }})
+          } @else if (delta() < -0.05) {
+            ▼ {{ puntaje(-delta()) }} puntos menos que el real ({{ puntaje(scoreReal()) }})
+          } @else {
+            Igual que el resultado real ({{ puntaje(scoreReal()) }})
+          }
+        </p>
+        <p class="sim__cambio">
+          @if (cambioRating()) {
+            El rating pasaría de <strong>{{ ratingReal() }}</strong> a
+            <strong>{{ r.rating }}</strong>.
+          } @else {
+            El rating se mantiene en <strong>{{ r.rating }}</strong>.
+          }
+        </p>
+
+        <ul class="sim__reglas">
+          @for (x of r.reglas; track x.nombre) {
+            <li>
+              <span>{{ info(x.nombre).titulo }}</span>
+              <span class="sim__barra" role="presentation"
+                ><span [style.width.%]="(x.puntos / x.maximo) * 100"></span
+              ></span>
+              <span class="sim__puntos">{{ puntaje(x.puntos) }}/{{ x.maximo }}</span>
+            </li>
+          }
+        </ul>
+        <p class="muted sim__pie">
+          Es un cálculo hipotético: el backend lo calcula con la misma metodología y no guarda nada.
+        </p>
+      } @else {
+        <div class="skeleton" style="height: 14rem" aria-busy="true"></div>
+      }
+    </section>
+  </div>
+} @else {
+  <div class="skeleton" style="height: 18rem" aria-busy="true"></div>
+}

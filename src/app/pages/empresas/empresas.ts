@@ -17,6 +17,7 @@ import { formatoEntero, formatoScore } from '../../core/formato';
 import { Rating } from '../../core/models';
 import { INFO_RATING, ORDEN_RATING } from '../../core/rating';
 import { EstadoError } from '../../shared/estado-error';
+import { Migas } from '../../shared/migas';
 import { RatingBadge } from '../../shared/rating-badge';
 
 const TAMANO_PAGINA = 20;
@@ -46,7 +47,7 @@ interface Parametros {
 
 @Component({
   selector: 'app-empresas',
-  imports: [RouterLink, RatingBadge, EstadoError],
+  imports: [RouterLink, RatingBadge, EstadoError, Migas],
   templateUrl: './empresas.html',
   styleUrl: './empresas.scss',
 })
@@ -67,6 +68,7 @@ export class Empresas {
   protected readonly entero = formatoEntero;
   protected readonly puntaje = formatoScore;
   protected readonly tamanoPagina = TAMANO_PAGINA;
+  protected readonly migas = [{ texto: 'Inicio', ruta: '/' }, { texto: 'Empresas' }];
 
   protected readonly parametros = computed<Parametros>(() => ({
     q: (this.q() ?? '').trim(),
@@ -78,6 +80,12 @@ export class Empresas {
   protected readonly hayFiltros = computed(() => {
     const p = this.parametros();
     return !!(p.q || p.sector || p.rating || p.orden === 'peor');
+  });
+
+  /** CSV con los mismos filtros de sector, rating y orden (la búsqueda por texto no se aplica al CSV). */
+  protected readonly urlCsv = computed(() => {
+    const p = this.parametros();
+    return this.api.urlExportacion({ sector: p.sector, rating: p.rating, orden: p.orden });
   });
 
   private readonly reintento = signal(0);

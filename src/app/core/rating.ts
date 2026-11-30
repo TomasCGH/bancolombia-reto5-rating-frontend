@@ -1,4 +1,5 @@
 import { Rating } from './models';
+import { formatoPorcentaje, formatoVeces } from './formato';
 
 export const ORDEN_RATING: Rating[] = ['AAA', 'AA', 'A', 'BBB', 'BB', 'B', 'CCC', 'D'];
 
@@ -92,16 +93,26 @@ export function infoRegla(nombre: string): InfoRegla {
   return INFO_REGLAS[nombre] ?? { titulo: nombre, descripcion: '', formato: 'veces' as const };
 }
 
-/** Misma escala que el backend (rating/base.py): permite colorear un score promedio. */
+/** Misma escala que el backend (rating/base.py): puntaje mínimo para cada rating. */
+export const LIMITES_RATING: [number, Rating][] = [
+  [90, 'AAA'],
+  [80, 'AA'],
+  [70, 'A'],
+  [60, 'BBB'],
+  [50, 'BB'],
+  [40, 'B'],
+  [30, 'CCC'],
+  [0, 'D'],
+];
+
 export function scoreARating(score: number): Rating {
-  const escala: [number, Rating][] = [
-    [90, 'AAA'],
-    [80, 'AA'],
-    [70, 'A'],
-    [60, 'BBB'],
-    [50, 'BB'],
-    [40, 'B'],
-    [30, 'CCC'],
-  ];
-  return escala.find(([minimo]) => score >= minimo)?.[1] ?? 'D';
+  return LIMITES_RATING.find(([minimo]) => score >= minimo)?.[1] ?? 'D';
+}
+
+/** Un valor de una razón con su formato: «1,90×» o «36,5 %», según corresponda. */
+export function formatearRazon(nombre: string, valor: number | null): string {
+  if (valor === null || valor === undefined) return 'Sin dato';
+  return infoRegla(nombre).formato === 'porcentaje'
+    ? formatoPorcentaje(valor)
+    : formatoVeces(valor);
 }

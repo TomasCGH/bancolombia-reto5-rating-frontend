@@ -14,6 +14,8 @@ import { ItemCalificacion, Resumen } from '../../core/models';
 import { scoreARating } from '../../core/rating';
 import { ChartComponent } from '../../shared/chart';
 import { EstadoError } from '../../shared/estado-error';
+import { Flecha } from '../../shared/flecha';
+import { Franjas } from '../../shared/franjas';
 import { Gauge } from '../../shared/gauge';
 import { RatingBadge } from '../../shared/rating-badge';
 
@@ -21,7 +23,7 @@ type Estado = 'cargando' | 'ok' | 'error';
 
 @Component({
   selector: 'app-panorama',
-  imports: [RouterLink, ChartComponent, EstadoError, Gauge, RatingBadge],
+  imports: [RouterLink, ChartComponent, EstadoError, Flecha, Franjas, Gauge, RatingBadge],
   templateUrl: './panorama.html',
   styleUrl: './panorama.scss',
 })

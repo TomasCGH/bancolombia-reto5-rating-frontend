@@ -1,6 +1,8 @@
 .pagina {
   padding-block: clamp(1.75rem, 4vw, 3rem) 0;
   display: grid;
+  /* minmax(0, …): la columna no crece con el ancho mínimo de la tabla; la tabla hace scroll dentro de su caja. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 .pagina__cabecera {
@@ -120,4 +122,20 @@ tbody tr {
   .filtros {
     grid-template-columns: 1fr;
   }
+}
+
+.conteo-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+  .conteo {
+    margin: 0;
+  }
+}
+.nota-csv {
+  font-size: 0.8rem;
+  margin: -0.35rem 0 0.75rem;
 }

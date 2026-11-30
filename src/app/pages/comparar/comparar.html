@@ -1,0 +1,205 @@
+<section class="container pagina">
+  <app-migas [items]="migas" />
+
+  <header class="cabecera-pagina">
+    <div class="cabecera-pagina__texto">
+      <p class="eyebrow">Lado a lado</p>
+      <h1>Comparar dos empresas</h1>
+      <p class="lead">
+        Elige dos empresas y mira en qué se parecen y en qué se diferencian: rating, puntos por
+        regla y razones financieras.
+      </p>
+    </div>
+    <app-franjas class="cabecera-pagina__franjas" [pequena]="true" />
+  </header>
+
+  <div class="selectores">
+    @for (lado of ['a', 'b']; track lado) {
+      @let estado = lado === 'a' ? ladoA() : ladoB();
+      @let cal = lado === 'a' ? calA() : calB();
+      <section class="card selector" [attr.aria-label]="'Empresa ' + lado.toUpperCase()">
+        @switch (estado.estado) {
+          @case ('vacio') {
+            <app-buscador-empresa
+              [id]="'buscar-' + lado"
+              [etiqueta]="'Empresa ' + lado.toUpperCase()"
+              (elegida)="elegir($any(lado), $event)"
+            />
+          }
+          @case ('cargando') {
+            <div class="skeleton" style="height: 8rem" aria-busy="true"></div>
+          }
+          @case ('ok') {
+            @if (estado.datos; as d) {
+              <div class="elegida">
+                <div>
+                  <p class="eyebrow">Empresa {{ lado.toUpperCase() }} · NIT {{ d.empresa.nit }}</p>
+                  <h2>
+                    <a [routerLink]="['/empresas', d.empresa.nit]">{{ d.empresa.razon_social }}</a>
+                  </h2>
+                  <p class="muted">
+                    {{ d.empresa.sector }} · {{ d.empresa.tamano }} · {{ d.empresa.ciudad }}
+                  </p>
+                </div>
+                <button type="button" class="btn btn--ghost btn--sm" (click)="quitar($any(lado))">
+                  Cambiar
+                </button>
+              </div>
+              @if (cal) {
+                <div class="elegida__rating">
+                  <app-rating-badge [rating]="cal.rating" [grande]="true" />
+                  <app-gauge [score]="cal.score" [rating]="cal.rating" />
+                  <p class="muted">
+                    {{ grupo(cal.rating) }} · {{ cal.metodologia }} v{{ cal.version }}
+                  </p>
+                </div>
+              } @else {
+                <p class="muted">Esta empresa aún no tiene calificaciones.</p>
+              }
+            }
+          }
+          @case ('no-existe') {
+            <p role="alert">No encontramos ese NIT.</p>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="quitar($any(lado))">
+              Elegir otra
+            </button>
+          }
+          @case ('error') {
+            <p role="alert">
+              No pudimos cargar esta empresa. Revisa que el backend esté corriendo.
+            </p>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="quitar($any(lado))">
+              Elegir otra
+            </button>
+          }
+        }
+      </section>
+    }
+  </div>
+
+  @if (a() && b()) {
+    <div class="intercambio">
+      <button type="button" class="btn btn--ghost btn--sm" (click)="intercambiar()">
+        ⇄ Intercambiar A y B
+      </button>
+    </div>
+  }
+
+  @if (mismaEmpresa()) {
+    <p class="card aviso" role="status">
+      Elegiste la misma empresa dos veces. Cambia una para poder compararlas.
+    </p>
+  }
+
+  @if (listo()) {
+    @let x = calA()!;
+    @let y = calB()!;
+    <section class="card veredicto" aria-live="polite">
+      <p class="veredicto__texto">
+        @if (diferencia() > 0.05) {
+          <strong>{{ ladoA().datos!.empresa.razon_social }}</strong> tiene un score
+          <strong>{{ puntaje(diferencia()) }} puntos más alto</strong> que el de
+          {{ ladoB().datos!.empresa.razon_social }}
+        } @else if (diferencia() < -0.05) {
+          <strong>{{ ladoB().datos!.empresa.razon_social }}</strong> tiene un score
+          <strong>{{ puntaje(-diferencia()) }} puntos más alto</strong> que el de
+          {{ ladoA().datos!.empresa.razon_social }}
+        } @else {
+          Las dos empresas tienen prácticamente el mismo score.
+        }
+      </p>
+      @if (metodologiasDistintas()) {
+        <p class="muted veredicto__nota">
+          Se calificaron con metodologías distintas ({{ x.metodologia }} v{{ x.version }} y
+          {{ y.metodologia }} v{{ y.version }}): los puntos por regla no se pueden comparar uno a
+          uno, pero el score y el rating sí, porque todas las metodologías usan la misma escala.
+        </p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="t-reglas">
+      <div class="card__titulo">
+        <h2 id="t-reglas">Puntos por regla</h2>
+        <p>Puntos obtenidos de los posibles</p>
+      </div>
+      <div class="tabla-wrap">
+        <table>
+          <caption class="sr-only">
+            Puntos por regla de cada empresa
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Regla</th>
+              <th scope="col">Empresa A</th>
+              <th scope="col">Empresa B</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of reglas(); track r.nombre) {
+              <tr>
+                <th scope="row" class="regla">{{ info(r.nombre).titulo }}</th>
+                @for (lado of [r.a, r.b]; track $index) {
+                  <td>
+                    @if (lado; as l) {
+                      <div class="punto">
+                        <span class="punto__barra" role="presentation"
+                          ><span [style.width.%]="(l.puntos / l.maximo) * 100"></span
+                        ></span>
+                        <strong>{{ puntaje(l.puntos) }}</strong><small>/ {{ l.maximo }}</small>
+                      </div>
+                      <small class="muted">{{ formato(r.nombre, l.valor) }}</small>
+                    } @else {
+                      <span class="muted">No la usa su metodología</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t-razones">
+      <div class="card__titulo">
+        <h2 id="t-razones">Razones financieras</h2>
+        <p>En amarillo, la que está mejor de las dos</p>
+      </div>
+      <div class="tabla-wrap">
+        <table>
+          <caption class="sr-only">
+            Razones financieras de cada empresa
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Razón</th>
+              <th scope="col">Empresa A</th>
+              <th scope="col">Empresa B</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (z of razones(); track z.nombre) {
+              <tr>
+                <th scope="row" class="regla">{{ info(z.nombre).titulo }}</th>
+                <td>
+                  <span [class.mejor]="z.mejor === 'a'">{{ formato(z.nombre, z.a) }}</span>
+                  @if (z.mejor === 'a') {
+                    <span class="sr-only"> (mejor)</span>
+                  }
+                </td>
+                <td>
+                  <span [class.mejor]="z.mejor === 'b'">{{ formato(z.nombre, z.b) }}</span>
+                  @if (z.mejor === 'b') {
+                    <span class="sr-only"> (mejor)</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else if (!mismaEmpresa() && !(a() && b())) {
+    <p class="muted vacio">Elige las dos empresas para ver la comparación.</p>
+  }
+</section>

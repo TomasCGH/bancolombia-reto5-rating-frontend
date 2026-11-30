@@ -54,4 +54,39 @@ describe('ApiService', () => {
     expect(req.request.params.get('nit')).toBe('900000010-0');
     req.flush({});
   });
+
+  it('metodologias() consulta /api/metodologias', () => {
+    api.metodologias().subscribe();
+    http.expectOne('http://api.test/api/metodologias').flush([]);
+  });
+
+  it('simular() envía código, versión y razones, y omite las que no tienen valor', () => {
+    api
+      .simular('PYME', 1, {
+        liquidez: 1.5,
+        endeudamiento: 0.4,
+        roa: 0.05,
+        margen_neto: 0.06,
+        margen_ebitda: 0.1,
+        cobertura_intereses: 4,
+        crecimiento_ventas: null,
+      })
+      .subscribe();
+    const req = http.expectOne((r) => r.url === 'http://api.test/api/simular');
+    expect(req.request.params.get('codigo')).toBe('PYME');
+    expect(req.request.params.get('version')).toBe('1');
+    expect(req.request.params.get('liquidez')).toBe('1.5');
+    expect(req.request.params.has('crecimiento_ventas')).toBe(false);
+    req.flush({});
+  });
+
+  it('urlExportacion() arma la dirección del CSV con los filtros del listado', () => {
+    expect(api.urlExportacion()).toBe('http://api.test/api/exportar.csv');
+    expect(api.urlExportacion({ sector: 'AGRO', rating: 'D', orden: 'peor' })).toBe(
+      'http://api.test/api/exportar.csv?sector=AGRO&rating=D&orden=peor',
+    );
+    expect(api.urlExportacion({ sector: '', rating: '', orden: 'mejor' })).toBe(
+      'http://api.test/api/exportar.csv',
+    );
+  });
 });

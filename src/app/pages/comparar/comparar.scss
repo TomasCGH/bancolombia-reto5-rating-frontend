@@ -1,0 +1,123 @@
+.pagina {
+  padding-block: 1.25rem 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.cabecera-pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  &__texto {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  &__franjas {
+    max-width: 20rem;
+  }
+}
+.selectores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.selector {
+  min-height: 9rem;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.elegida {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  h2 {
+    font-size: 1.3rem;
+    margin-block: 0.2rem;
+    a {
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+  &__rating {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    text-align: center;
+  }
+}
+.intercambio {
+  text-align: center;
+}
+.aviso {
+  background: var(--amarillo);
+  border-color: var(--amarillo);
+  font-weight: 650;
+}
+.veredicto {
+  box-shadow: var(--shadow);
+  border: 0;
+  display: grid;
+  gap: 0.5rem;
+  &__texto {
+    font-size: 1.15rem;
+  }
+  &__nota {
+    font-size: 0.9rem;
+  }
+}
+.regla {
+  font-weight: 650;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.93rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.punto {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  &__barra {
+    flex: 1;
+    max-width: 9rem;
+    height: 0.55rem;
+    background: var(--paper-3);
+    border-radius: 999px;
+    overflow: hidden;
+    span {
+      display: block;
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+    }
+  }
+  small {
+    color: var(--muted);
+  }
+}
+.mejor {
+  background: var(--amarillo);
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  font-weight: 800;
+}
+.vacio {
+  text-align: center;
+  padding-block: 2rem;
+}
+
+@media (max-width: 760px) {
+  .selectores,
+  .cabecera-pagina {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
