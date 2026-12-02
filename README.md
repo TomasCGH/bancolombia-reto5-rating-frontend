@@ -5,6 +5,8 @@ Interfaz web en **Angular** para el motor de calificación de riesgo empresarial
 Muestra el portafolio de empresas, el rating de cada una, **por qué** obtuvo ese rating, la **trazabilidad**
 del resultado, y deja **simular**, **comparar** y **exportar** sin salir de la página.
 
+**Ver la aplicación desplegada:** [rating-experto.vercel.app](https://rating-experto.vercel.app).
+
 > Prototipo académico con **datos 100 % sintéticos**. Su estilo está *inspirado* en el del sitio público de
 > Bancolombia (paleta de colores y franjas de colores), pero **no es un producto, un servicio ni el sitio de ninguna
 > entidad**: el nombre «Rating Experto», el logo y las franjas (dibujadas en SVG propio) son de este proyecto,
